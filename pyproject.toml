@@ -1,0 +1,91 @@
+[project]
+name = "eden"
+version = "0.1.0"
+description = "An experiment in artificial civilization."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "brian-rey-development" }]
+requires-python = ">=3.14"
+dependencies = []
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "D",       # docstring policy lives in AGENTS.md
+    "COM812",  # conflicts with the formatter
+    "ISC001",  # conflicts with the formatter
+    "CPY",     # no copyright headers
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 8
+
+[tool.ruff.lint.pylint]
+max-args = 5
+max-branches = 8
+max-statements = 20
+max-returns = 4
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "S101",    # pytest relies on bare assert
+    "PLR2004", # literal expected values are the point of an assertion
+    "INP001",  # tests are not a package (--import-mode=importlib)
+]
+
+[tool.pyright]
+typeCheckingMode = "strict"
+venvPath = "."
+venv = ".venv"
+include = ["src", "tests"]
+reportImplicitOverride = "error"
+reportUnnecessaryTypeIgnoreComment = "error"
+reportImportCycles = "error"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config --import-mode=importlib"
+xfail_strict = true
+filterwarnings = ["error"]
+
+[tool.importlinter]
+root_packages = ["eden"]
+
+# Parenthesised layers are optional, so the whole architecture is declared
+# before most of it exists and a new package lands in its slot or fails.
+[[tool.importlinter.contracts]]
+name = "Layers run app, lab, agents, env, then world"
+type = "layers"
+layers = ["(eden.app)", "(eden.lab)", "(eden.agents)", "(eden.env)", "(eden.world)"]
+
+[tool.coverage.run]
+source = ["eden"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:"]
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.170.32",
+    "import-linter>=2.17",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+]
